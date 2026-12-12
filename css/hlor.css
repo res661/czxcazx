@@ -348,13 +348,9 @@ section.sec { padding: 120px 0 0; }
 .dcard:hover img.art { transform: scale(1.04); }
 .dcard::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 6, 7, 0) 35%, rgba(5, 6, 7, 0.92) 100%); }
 .dcard .top { position: absolute; top: 16px; left: 16px; z-index: 2; }
-.dcard .bot { position: absolute; left: 18px; right: 18px; bottom: 26px; z-index: 3; }
-.dcard .bot h3 { margin: 0; font-size: 22px; line-height: 1.15; }
-.dcard .bot p { margin: 4px 0 0; font-size: 13px; line-height: 1.3; color: #d2d2d7; }
-.dcard .bot h3, .dcard .bot p { text-shadow: 0 1px 10px rgba(0,0,0,.75); }
+.dcard .bot { position: absolute; left: 18px; right: 18px; bottom: 22px; z-index: 3; }
+.dcard .bot h3 { margin: 0; font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 600; text-shadow: 0 1px 10px rgba(0,0,0,.75); }
 .dcard::after { z-index: 1; }
-.dcard .bot h3 { font-size: 24px; letter-spacing: -0.02em; font-weight: 600; margin: 0; }
-.dcard .bot p { font-size: 13px; color: var(--t2); margin: 4px 0 0; }
 .dcard .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; z-index: 3; }
 .stats, .hero .nums, #statsStrip {
   display: grid; grid-template-columns: repeat(4, 1fr);

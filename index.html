@@ -6325,8 +6325,6 @@
   <div class="menu-pop glass" id="menuPop" hidden>
     <button type="button" id="popEvents">События</button>
     <button type="button" data-help="participation">Как проходят события</button>
-    <button type="button" data-open-page="calendar">Календарь</button>
-    <button type="button" data-open-page="hltv">HLOR Hub</button>
   </div>
 
   <div class="wrap" id="homeView">
@@ -6423,8 +6421,6 @@
         </div>
         <nav>
           <button type="button" data-go-home="1">События</button>
-          <button type="button" data-open-page="calendar">Календарь</button>
-          <button type="button" data-open-page="hltv">HLOR Hub</button>
           <button type="button" data-help="participation">Как проходят события</button>
         </nav>
       </div>
@@ -6453,8 +6449,6 @@
         </div>
         <nav>
           <button type="button" data-go-home="1">События</button>
-          <button type="button" data-open-page="calendar">Календарь</button>
-          <button type="button" data-open-page="hltv">HLOR Hub</button>
           <button type="button" data-help="participation">Как проходят события</button>
         </nav>
       </div>
@@ -6527,8 +6521,6 @@
         </div>
         <nav>
           <button type="button" data-go-home="1">События</button>
-          <button type="button" data-open-page="calendar">Календарь</button>
-          <button type="button" data-open-page="hltv">HLOR Hub</button>
           <button type="button" data-help="participation">Как проходят события</button>
         </nav>
       </div>
@@ -7360,14 +7352,6 @@
     <button class="bottom-nav-item on active" type="button" data-filter="all" id="tabEvents">
       <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h5v4H4zM4 14h5v4H4zM15 10h5v4h-5zM9 8h3v8H9M12 12h3"/></svg>
       <span>События</span>
-    </button>
-    <button class="bottom-nav-item" type="button" id="tabCalendar" data-open-page="calendar">
-      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
-      <span>Календарь</span>
-    </button>
-    <button class="bottom-nav-item" type="button" id="tabHub" data-open-page="hltv">
-      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7"/></svg>
-      <span>Hub</span>
     </button>
     <button class="bottom-nav-item" type="button" data-help="participation" id="tabHowto">
       <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>
@@ -11914,11 +11898,9 @@
       const host = $("discGrid");
       if (!host || typeof gChipHtml !== "function") return;
       host.innerHTML = ["cs2", "dota2", "pubg", "minecraft"].map((g) => {
-        const n = state.events.filter((ev) => effectiveStatus(ev) !== "secret" && ev.game === g).length;
         const art = gameArtUrl(g);
         const meta = gameMeta(g);
-        const label = n ? ruEvents(n) + " в сезоне" : "Скоро в сезоне";
-        return `<button type="button" class="dcard nav-item" data-filter="${g}">${art ? `<img class="art" src="${art}" alt="">` : ""}<div class="top">${gChipHtml(g)}</div><div class="bot"><div><h3>${escapeHtml(meta.name)}</h3><p class="tnum">${escapeHtml(label)}</p></div></div><span class="bar" style="background:${meta.color}"></span></button>`;
+        return `<button type="button" class="dcard nav-item" data-filter="${g}">${art ? `<img class="art" src="${art}" alt="">` : ""}<div class="top">${gChipHtml(g)}</div><div class="bot"><h3>${escapeHtml(meta.name)}</h3></div><span class="bar" style="background:${meta.color}"></span></button>`;
       }).join("");
     }
 
@@ -11962,14 +11944,6 @@
 
     function gChipHtml(g) {
       return `<span class="gchip">${gIcoHtml(g)}${escapeHtml(gameMeta(g).name)}</span>`;
-    }
-
-    function ruEvents(n) {
-      const n10 = n % 10;
-      const n100 = n % 100;
-      if (n10 === 1 && n100 !== 11) return n + " событие";
-      if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return n + " события";
-      return n + " событий";
     }
 
     function splitPlayerLine(raw) {
