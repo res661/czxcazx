@@ -1140,8 +1140,13 @@
     }
 
     .status-open {
-      color: #34d399;
-      background: rgba(52, 211, 153, 0.1);
+      color: #fb7185;
+      background: rgba(255, 59, 69, 0.12);
+    }
+
+    .status-live {
+      color: #3ee07a;
+      background: rgba(62, 224, 122, 0.12);
     }
 
     .status-closed {
@@ -2964,6 +2969,12 @@
       border: 1px solid rgba(74, 222, 128, 0.25);
     }
 
+    .hltv-status.is-open {
+      color: #fb7185;
+      background: rgba(255, 59, 69, 0.12);
+      border: 1px solid rgba(255, 59, 69, 0.28);
+    }
+
     .hltv-status.is-done {
       color: var(--hltv-muted);
       background: rgba(255, 255, 255, 0.04);
@@ -4692,16 +4703,16 @@
     .ev-match-time {
       display: block;
       padding: 6px 12px;
-      font-size: 0.65rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.5);
-      background: rgba(255, 255, 255, 0.03);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: #ffd7cc;
+      background: rgba(255, 59, 71, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
     }
 
     .ev-match-time.is-empty {
@@ -5526,6 +5537,12 @@
       color: #d7c3ff;
       background: rgba(138, 110, 230, 0.16);
       border-color: rgba(138, 110, 230, 0.4);
+    }
+
+    .chip-live {
+      color: #3ee07a;
+      background: rgba(62, 224, 122, 0.12);
+      border-color: rgba(62, 224, 122, 0.38);
     }
 
     .chip-super {
@@ -6385,13 +6402,15 @@
             <button id="statusTrigger" class="toolbar-status-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="statusMenu">Все статусы</button>
             <div id="statusMenu" class="toolbar-status-menu" role="listbox" hidden>
               <button class="toolbar-status-option is-selected" type="button" role="option" data-value="all">Все статусы</button>
-              <button class="toolbar-status-option" type="button" role="option" data-value="active">Активные</button>
+              <button class="toolbar-status-option" type="button" role="option" data-value="live">Активные</button>
+              <button class="toolbar-status-option" type="button" role="option" data-value="open">Открытые</button>
               <button class="toolbar-status-option" type="button" role="option" data-value="closed">Закрытые</button>
               <button class="toolbar-status-option" type="button" role="option" data-value="completed">Завершённые</button>
             </div>
             <select id="statusFilter" class="visually-hidden" aria-label="Фильтр по статусу" tabindex="-1">
               <option value="all">Все статусы</option>
-              <option value="active">Активные</option>
+              <option value="live">Активные</option>
+              <option value="open">Открытые</option>
               <option value="closed">Закрытые</option>
               <option value="completed">Завершенные</option>
             </select>
@@ -6481,7 +6500,8 @@
           <div class="box">
             <div class="caps">Статусы</div>
             <h3>Что значит статус</h3>
-            <div class="st"><span class="pill st-active"><i></i>Активно</span><div><b>Активное</b><span class="d">Событие открыто и скоро начнётся</span></div></div>
+            <div class="st"><span class="pill st-live"><i></i>Активно</span><div><b>Идёт сейчас</b><span class="d">Турнир или активность уже начались</span></div></div>
+            <div class="st"><span class="pill st-open"><i></i>Открыто</span><div><b>Регистрация</b><span class="d">Можно подать заявку</span></div></div>
             <div class="st"><span class="pill st-closed"><i></i>Закрыто</span><div><b>Закрытое</b><span class="d">Состав определён, ждём старта</span></div></div>
             <div class="st"><span class="pill st-completed"><i></i>Завершено</span><div><b>Завершённое</b><span class="d">Доступны сетка, итоги и победители</span></div></div>
           </div>
@@ -6707,7 +6727,7 @@
           <button class="admin-page-btn" id="adminEventsNext" type="button" aria-label="Следующая страница">→</button>
         </div>
       </div>
-      <p class="hint">Статус «авто» использует внутренний график: события циклично открываются по таймеру. Статусы «Открыто», «Закрыто», «Скрыто» и «Завершено» переопределяют авто‑режим вручную.</p>
+      <p class="hint">Статус «авто» использует внутренний график: события циклично открываются по таймеру. Статусы «Открыто», «Активно», «Закрыто», «Скрыто» и «Завершено» переопределяют авто‑режим вручную. «Активно» — событие идёт прямо сейчас.</p>
     </section>
 
     <section class="admin-section" data-section="calendar">
@@ -7042,6 +7062,7 @@
               <select id="eventStatus">
                 <option value="auto">Авто (по графику)</option>
                 <option value="open">Открыто</option>
+                <option value="live">Активно</option>
                 <option value="closed">Закрыто</option>
                 <option value="secret">Скрыто</option>
                 <option value="completed">Завершено</option>
@@ -7545,8 +7566,11 @@
       function getCardStatusKey(card) {
         var statusEl = card.querySelector(".event-status");
         var text = statusEl ? statusEl.textContent.toLowerCase() : "";
+        if (statusEl && statusEl.classList.contains("status-live")) {
+          return "live";
+        }
         if (statusEl && statusEl.classList.contains("status-open")) {
-          return "active";
+          return "open";
         }
         if (text.indexOf("заверш") !== -1) {
           return "completed";
@@ -7682,7 +7706,7 @@
           if (show) {
             matchCount++;
             var eff = card.getAttribute("data-effective-status") || "";
-            if (eff === "open") activeCount++;
+            if (eff === "open" || eff === "live") activeCount++;
             var gname = card.getAttribute("data-game");
             if (gname) gameSeen[gname] = 1;
           }
@@ -9349,7 +9373,8 @@
     function hltvEventStatus(ev) {
       const eff = effectiveStatus(ev);
       if (eff === "completed") return { label: "Завершено", cls: "is-done" };
-      if (eff === "open") return { label: "Активно", cls: "is-live" };
+      if (eff === "live") return { label: "Активно", cls: "is-live" };
+      if (eff === "open") return { label: "Открыто", cls: "is-open" };
       return { label: "Скоро", cls: "is-upcoming" };
     }
 
@@ -9523,7 +9548,7 @@
         const st = hltvEventStatus(ev);
         const art = gameArtUrl(ev.game);
         const champ = getEventChampionTeamName(ev);
-        const pillCls = !st ? "" : st.cls === "is-live" ? "st-active" : st.cls === "is-done" ? "st-completed" : "st-closed";
+        const pillCls = !st ? "" : st.cls === "is-live" ? "st-live" : st.cls === "is-open" ? "st-open" : st.cls === "is-done" ? "st-completed" : "st-closed";
         const pill = st ? `<span class="pill ${pillCls}"><i></i>${escapeHtml(st.label)}</span>` : "";
         return `<button type="button" class="fev" data-hltv-open-event="${ev.id}">
           ${art ? `<img src="${art}" alt="">` : `<span></span>`}
@@ -11011,10 +11036,55 @@
       return parts.length ? `<div class="ev-match-outcome">${parts.join("")}</div>` : "";
     }
 
+    function formatMatchTime(raw) {
+      let s = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
+      if (!s || /^(undefined|null|nan|—|-)$/i.test(s)) return "";
+      const months = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+      s = s
+        .replace(/января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря/ig, (m) => m.toLowerCase())
+        .replace(/киев/ig, "Киев")
+        .replace(/\bмск\b/ig, "МСК");
+      const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{1,2}):(\d{2})(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$/);
+      if (iso) {
+        const day = Number(iso[3]);
+        const month = Number(iso[2]);
+        if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+          const datePart = day + " " + months[month - 1];
+          if (iso[4] != null && Number(iso[4]) <= 23 && Number(iso[5]) <= 59) {
+            return datePart + ", " + String(Number(iso[4])).padStart(2, "0") + ":" + String(Number(iso[5])).padStart(2, "0");
+          }
+          if (iso[4] == null) return datePart;
+        }
+      }
+      const dmy = s.match(/^(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?(?:[,\s]+(\d{1,2})[:.](\d{2}))?$/);
+      if (dmy) {
+        const day = Number(dmy[1]);
+        const month = Number(dmy[2]);
+        if (day >= 1 && day <= 31 && month >= 1 && month <= 12) {
+          let out = day + " " + months[month - 1];
+          if (dmy[4] != null && Number(dmy[4]) <= 23 && Number(dmy[5]) <= 59) {
+            out += ", " + String(Number(dmy[4])).padStart(2, "0") + ":" + dmy[5];
+          }
+          return out;
+        }
+      }
+      const hm = s.match(/^(\d{1,2})[:.](\d{2})(?:\s+(.+))?$/);
+      if (hm && Number(hm[1]) <= 23 && Number(hm[2]) <= 59) {
+        const hh = String(Number(hm[1])).padStart(2, "0");
+        const rest = (hm[3] || "").trim();
+        return rest ? hh + ":" + hm[2] + " " + rest : hh + ":" + hm[2];
+      }
+      return s;
+    }
+
+    function matchTimeLabel(m) {
+      return formatMatchTime(m && m.matchTime);
+    }
+
     function renderMatchTimePublic(m) {
-      const time = typeof m.matchTime === "string" ? m.matchTime.trim() : "";
+      const time = matchTimeLabel(m);
       if (!time) return "";
-      return `<div class="ev-match-time" title="Время игры">${escapeHtml(time)}</div>`;
+      return `<div class="ev-match-time" title="${escapeHtml(time)}">${escapeHtml(time)}</div>`;
     }
 
     function renderMatchTimeEditor(m) {
@@ -11671,6 +11741,8 @@
     function effectiveStatus(ev) {
       // completed имеет приоритет над всем
       if (ev.status === "completed") return "completed";
+      // событие идёт прямо сейчас — не перекрывается автооткрытием регистрации
+      if (ev.status === "live") return "live";
       // вручную открыто админом
       if (ev.status === "open") return "open";
       // запланированное автооткрытие уже наступило
@@ -11733,10 +11805,19 @@
 
         function statusView(ev) {
       const eff = effectiveStatus(ev);
-      if (eff === "open") return { key: "active", label: "Активно", cls: "status-open", kick: "Активно" };
+      if (eff === "live") return { key: "live", label: "Активно", cls: "status-live", kick: "Активно" };
+      if (eff === "open") return { key: "open", label: "Открыто", cls: "status-open", kick: "Открыто" };
       if (eff === "completed") return { key: "completed", label: "Завершено", cls: "status-completed", kick: "Завершено" };
       if (eff === "secret") return { key: "closed", label: "Скрыто", cls: "status-closed", kick: "Скрыто" };
       return { key: "closed", label: "Закрыто", cls: "status-closed", kick: "Скоро" };
+    }
+
+    function statusPillClass(st) {
+      const key = st && st.key;
+      if (key === "live") return "st-live";
+      if (key === "open" || key === "active") return "st-open";
+      if (key === "completed") return "st-completed";
+      return "st-closed";
     }
 
     function splitTimeLabel(label) {
@@ -12018,7 +12099,7 @@
             return `<div class="row"><span>${escapeHtml(roundTitle(m.round, total))}</span><span>vs ${escapeHtml(opp ? opp.name : "—")}</span><span class="sc">${sc}</span></div>`;
           }).join("");
       }
-      const pillCls = st.key === "active" ? "st-active" : st.key === "completed" ? "st-completed" : "st-closed";
+      const pillCls = statusPillClass(st);
       card.innerHTML = `
         <div class="art">${art ? `<img src="${art}" alt="">` : ""}</div>
         <div class="body">
@@ -12054,7 +12135,7 @@
       const sortedEvents = [...state.events].sort((a, b) => {
         const statusA = effectiveStatus(a);
         const statusB = effectiveStatus(b);
-        const rank = (s) => (s === "open" ? 0 : s === "closed" ? 1 : s === "secret" ? 2 : 3);
+        const rank = (s) => (s === "live" ? 0 : s === "open" ? 1 : s === "closed" ? 2 : s === "secret" ? 3 : 4);
         if (rank(statusA) !== rank(statusB)) return rank(statusA) - rank(statusB);
         return (a.sortOrder || 0) - (b.sortOrder || 0);
       });
@@ -12098,7 +12179,10 @@
       const statTotal = document.getElementById("statTotal");
       if (!statActive || !statTotal) return;
       const visible = state.events.filter((ev) => effectiveStatus(ev) !== "secret");
-      const active = visible.filter((ev) => effectiveStatus(ev) === "open").length;
+      const active = visible.filter((ev) => {
+        const s = effectiveStatus(ev);
+        return s === "live" || s === "open";
+      }).length;
       statTotal.textContent = String(visible.length);
       statActive.textContent = String(active);
       const statGames = document.getElementById("statGames");
@@ -12169,7 +12253,7 @@
         card.setAttribute("data-manual-status", eff === "closed" ? "" : eff);
 
         card.classList.remove("is-secret", "is-past");
-        statusEl.classList.remove("status-open", "status-closed", "status-completed");
+        statusEl.classList.remove("status-open", "status-live", "status-closed", "status-completed");
         const st = statusView(ev);
         statusEl.classList.add(st.cls);
         const labelNode = statusEl.querySelector(".st-label");
@@ -12184,7 +12268,7 @@
           if (when.date !== "—") bits.push(when.date);
           if (when.time !== "—") bits.push(when.time);
           let label = bits.join(" · ");
-          if (eff !== "open" && eff !== "completed" && scheduledOpenUpcoming(ev)) {
+          if (eff !== "open" && eff !== "live" && eff !== "completed" && scheduledOpenUpcoming(ev)) {
             const cd = formatCountdown(msUntilOpen(ev));
             label = label ? (label + " · " + cd) : cd;
           }
@@ -12320,11 +12404,19 @@
       rounds.forEach((r) => {
         byRound[r] = matches.filter((m) => m.round === r).sort((a, b) => a.slot - b.slot);
       });
-      const CW = 190;
-      const gap = 32;
-      const mh = 62;
+      const CW = 220;
+      const gap = 36;
+      const timeH = (m) => {
+        const time = matchTimeLabel(m);
+        if (!time) return 0;
+        return time.length > 24 ? 38 : 22;
+      };
+      const cardH = (m) => timeH(m) + 62;
+      const maxCard = Math.max(...matches.map(cardH));
+      const vGap = 18;
       const firstN = Math.max(1, byRound[rounds[0]].length);
-      const H = Math.max(160, firstN * 84);
+      const champName = opts.champName || "";
+      const H = Math.max(maxCard + 24, firstN * (maxCard + vGap) - vGap, champName ? 188 : 0);
       const path = championPathIds(t);
       const seed = {};
       let seedN = 1;
@@ -12336,15 +12428,13 @@
       rounds.forEach((r, ri) => {
         const list = byRound[r];
         list.forEach((m, i) => {
-          pos[m.id] = {
-            x: ri * (CW + gap),
-            y: ((i + 0.5) / list.length) * H - mh / 2,
-            ri
-          };
+          const h = cardH(m);
+          const cy = ((i + 0.5) / list.length) * H;
+          pos[m.id] = { x: ri * (CW + gap), y: cy - h / 2, h, ri };
         });
       });
-      const champName = opts.champName || "";
-      const extra = champName ? 200 : 0;
+      const champCol = 180;
+      const extra = champName ? gap + champCol + 24 : 0;
       const width = rounds.length * (CW + gap) - gap + extra;
       let svg = `<svg class="lines" width="${width}" height="${H}">`;
       let html = "";
@@ -12359,14 +12449,16 @@
           const sd = m.round === rounds[0] && id && seed[id] ? seed[id] : "";
           return `<div class="t${win ? " win" : ""}"><span class="sd">${sd}</span><span class="nm">${escapeHtml(team ? team.name : "TBD")}</span><span class="sc">${bracketScoreCell(m, slot)}</span></div>`;
         };
+        const time = matchTimeLabel(m);
+        const timeHtml = time ? `<div class="mt${time.length > 24 ? " is-long" : ""}" title="${escapeHtml(time)}">${escapeHtml(time)}</div>` : "";
         const cls = "m" + (isFinal ? " final" : "") + (path.has(m.id) && !isFinal ? " path" : "");
-        html += `<div class="${cls}" style="left:${p.x}px;top:${p.y}px;width:${CW}px">${row(1)}${row(2)}</div>`;
+        html += `<div class="${cls}" style="left:${p.x}px;top:${p.y}px;width:${CW}px;height:${p.h}px">${timeHtml}${row(1)}${row(2)}</div>`;
         if (m.nextMatchId && pos[m.nextMatchId]) {
           const n = pos[m.nextMatchId];
           const x1 = p.x + CW;
-          const y1 = p.y + mh / 2;
+          const y1 = p.y + p.h / 2;
           const x2 = n.x;
-          const y2 = n.y + mh / 2;
+          const y2 = n.y + n.h / 2;
           const mx = x1 + gap / 2;
           const gold = path.has(m.id);
           svg += `<path d="M${x1} ${y1} H${mx} V${y2} H${x2}" fill="none" stroke="${gold ? "rgba(232,195,122,.55)" : "rgba(255,255,255,.12)"}" stroke-width="1.5"/>`;
@@ -12375,10 +12467,11 @@
       if (champName) {
         const last = byRound[rounds[rounds.length - 1]][0];
         const lp = last && pos[last.id];
-        const fy = lp ? lp.y + mh / 2 : H / 2;
+        const fy = lp ? lp.y + lp.h / 2 : H / 2;
         const fx = (rounds.length - 1) * (CW + gap) + CW;
         svg += `<path d="M${fx} ${fy} H${fx + gap}" stroke="rgba(232,195,122,.55)" stroke-width="1.5"/>`;
-        html += `<div class="cbox" style="left:${rounds.length * (CW + gap)}px;top:${Math.max(8, fy - 78)}px;width:180px"><div class="tr">${UI_SVG.trophy}</div><span class="caps" style="color:var(--gold)">Чемпион</span><b>${escapeHtml(champName)}</b>${opts.mvp ? `<small>MVP — ${escapeHtml(opts.mvp)}</small>` : ""}</div>`;
+        const boxTop = Math.max(8, Math.min(fy - 78, H - 168));
+        html += `<div class="cbox" style="left:${rounds.length * (CW + gap)}px;top:${boxTop}px;width:180px"><div class="tr">${UI_SVG.trophy}</div><span class="caps" style="color:var(--gold)">Чемпион</span><b>${escapeHtml(champName)}</b>${opts.mvp ? `<small>MVP — ${escapeHtml(opts.mvp)}</small>` : ""}</div>`;
       }
       svg += "</svg>";
       const heads = rounds.map((r, i) => {
@@ -12386,23 +12479,724 @@
         const bo = i === rounds.length - 1 && opts.finalBo ? opts.finalBo : "Bo1";
         return `<div>${escapeHtml(name)}<span>${bo}</span></div>`;
       }).join("") + (champName ? "<div>Чемпион</div>" : "");
-      const cols = rounds.length + (champName ? 1 : 0);
-      return `<div class="rhead" style="grid-template-columns:repeat(${Math.max(1, rounds.length)},${CW}px)${champName ? " 180px" : ""};column-gap:${gap}px">${heads}</div>
+      return `<div class="rhead" style="grid-template-columns:repeat(${Math.max(1, rounds.length)},${CW}px)${champName ? " " + champCol + "px" : ""};column-gap:${gap}px">${heads}</div>
         <div class="bracket" style="height:${H}px;width:${width}px">${svg}${html}</div>`;
     }
 
-    function renderMatchList(t, matches) {
+    function renderMatchList(t, matches, opts) {
+      opts = opts || {};
+      const finalBo = opts.finalBo || "Bo1";
       const findTeam = (id) => (t.teams || []).find((x) => x.id === id);
-      const rounds = [...new Set(matches.map((m) => m.round))].sort((a, b) => a - b);
-      return `<div class="match-list">${rounds.map((r) => {
-        const rows = matches.filter((m) => m.round === r).sort((a, b) => a.slot - b.slot);
-        const title = deBracketRoundTitle("upper", r, t.size || 8);
-        return `<div><h4>${escapeHtml(title)}</h4>${rows.map((m) => {
-          const a = findTeam(m.team1Id);
-          const b = findTeam(m.team2Id);
-          return `<div class="mrow"><span><b>${escapeHtml(a ? a.name : "TBD")}</b><span class="dim">vs</span><b>${escapeHtml(b ? b.name : "TBD")}</b></span><span class="tnum">${bracketScoreCell(m, 1) || "–"} : ${bracketScoreCell(m, 2) || "–"}</span></div>`;
-        }).join("")}</div>`;
+      const order = ["upper", "lower", "grand_final"];
+      const titles = { upper: "Верхняя сетка", lower: "Нижняя сетка", grand_final: "Гранд-финал" };
+      const groups = order.map((key) => ({
+        key,
+        list: (matches || []).filter((m) => (m.bracket || "upper") === key)
+      })).filter((g) => g.list.length);
+      if (!groups.length) return `<div class="match-list"><p class="empty-note">Матчей пока нет.</p></div>`;
+      const multi = groups.length > 1;
+      return `<div class="match-list">${groups.map((g) => {
+        const rounds = [...new Set(g.list.map((m) => m.round))].sort((a, b) => a - b);
+        const head = multi ? `<h3 class="match-list-bracket">${escapeHtml(titles[g.key] || "")}</h3>` : "";
+        return head + rounds.map((r) => {
+          const rows = g.list.filter((m) => m.round === r).sort((a, b) => a.slot - b.slot);
+          const title = deBracketRoundTitle(g.key, r, t.size || 8);
+          const bo = r === rounds[rounds.length - 1] && (g.key === "upper" || g.key === "grand_final") ? finalBo : "Bo1";
+          return `<div class="match-round"><h4>${escapeHtml(title)}<span>${escapeHtml(bo)}</span></h4>${rows.map((m) => {
+            const a = findTeam(m.team1Id);
+            const b = findTeam(m.team2Id);
+            const time = matchTimeLabel(m);
+            const timeHtml = time ? `<span class="mtime" title="${escapeHtml(time)}">${escapeHtml(time)}</span>` : "";
+            return `<div class="mrow">${timeHtml}<span class="mteams"><b>${escapeHtml(a ? a.name : "TBD")}</b><span class="dim">vs</span><b>${escapeHtml(b ? b.name : "TBD")}</b></span><span class="tnum">${bracketScoreCell(m, 1) || "–"} : ${bracketScoreCell(m, 2) || "–"}</span></div>`;
+          }).join("")}</div>`;
+        }).join("");
       }).join("")}</div>`;
+    }
+
+    function scorePlain(m, slot) {
+      const sc = slot === 1 ? m.score1 : m.score2;
+      const id = slot === 1 ? m.team1Id : m.team2Id;
+      if (sc === 0 || (sc != null && String(sc).trim() !== "")) return String(sc);
+      if (m.winnerId && id && m.winnerId === id) return "W";
+      if (m.winnerId && id) return "–";
+      return "";
+    }
+
+    const POSTER_FONT = 'Inter, "Noto Sans", "DejaVu Sans", "Liberation Sans", sans-serif';
+    const POSTER_GAME = { cs2: "#EAB308", dota2: "#EF4444", pubg: "#F97316", minecraft: "#22C55E", casual: "#A855F7" };
+    function posterFont(weight, size) { return weight + " " + size + "px " + POSTER_FONT; }
+    function posterAccent(ev) { return POSTER_GAME[ev && ev.game] || "#FF3B47"; }
+    function hexRgba(hex, a) {
+      const n = parseInt(String(hex || "#FF3B47").replace("#", ""), 16);
+      return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+    }
+    function traceRoundRect(ctx, x, y, w, h, r) {
+      const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+    function fitText(ctx, text, maxW) {
+      const s = String(text || "");
+      if (maxW <= 8) return "";
+      if (ctx.measureText(s).width <= maxW) return s;
+      let lo = 0;
+      let hi = s.length;
+      while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        if (ctx.measureText(s.slice(0, mid) + "…").width <= maxW) lo = mid;
+        else hi = mid - 1;
+      }
+      return (lo ? s.slice(0, lo) : "") + "…";
+    }
+    function wrapLines(ctx, text, maxW, maxLines) {
+      const words = String(text || "").split(/\s+/).filter(Boolean);
+      if (!words.length) return [];
+      const lines = [];
+      let cur = "";
+      for (let i = 0; i < words.length; i++) {
+        const word = words[i];
+        const next = cur ? cur + " " + word : word;
+        if (!cur || ctx.measureText(next).width <= maxW) {
+          if (ctx.measureText(word).width > maxW && !cur) {
+            lines.push(fitText(ctx, word, maxW));
+            if (lines.length === maxLines) return lines;
+            continue;
+          }
+          cur = next;
+          continue;
+        }
+        lines.push(cur);
+        cur = word;
+        if (lines.length === maxLines - 1) {
+          lines.push(fitText(ctx, words.slice(i).join(" "), maxW));
+          return lines;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines.slice(0, maxLines);
+    }
+    function posterFinalBo(ev) {
+      return /bo\s*3/i.test((ev.info || "") + " " + (ev.description || "") + " " + (ev.title || "")) ? "Bo3" : "Bo1";
+    }
+    function posterSubtitle(ev, kind) {
+      const t = ev.tournament || {};
+      const when = splitTimeLabel(ev.timeLabel);
+      const bits = [
+        tournamentUsesDoubleElim(t) ? "Double Elimination" : "Single Elimination",
+        formatFact(ev)
+      ];
+      if (when.date && when.date !== "—") bits.push(when.date);
+      bits.push(kind === "list" ? "Расписание матчей" : "Турнирная сетка");
+      return bits.join("   ·   ");
+    }
+    function posterSections(t) {
+      const matches = (t && t.matches) || [];
+      const de = tournamentUsesDoubleElim(t);
+      const pack = (key, title) => ({
+        key,
+        title,
+        matches: matches.filter((m) => (m.bracket || "upper") === key)
+      });
+      if (!de) return [pack("upper", "")].filter((s) => s.matches.length);
+      return [pack("upper", "Верхняя сетка"), pack("lower", "Нижняя сетка"), pack("grand_final", "Гранд-финал")].filter((s) => s.matches.length);
+    }
+    function loadPosterImage(src) {
+      return new Promise((resolve) => {
+        if (!src) { resolve(null); return; }
+        const img = new Image();
+        img.onload = () => resolve(img.naturalWidth ? img : null);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+    function canvasTainted(canvas) {
+      try { canvas.getContext("2d").getImageData(0, 0, 1, 1); return false; }
+      catch (e) { return true; }
+    }
+    function createPosterCanvas(w, h) {
+      const dpr = 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(w * dpr));
+      canvas.height = Math.max(1, Math.round(h * dpr));
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      return { canvas, ctx, w, h };
+    }
+    function paintPosterBackdrop(ctx, w, h, accent) {
+      ctx.fillStyle = "#07080B";
+      ctx.fillRect(0, 0, w, h);
+      const bar = ctx.createLinearGradient(0, 0, w, 0);
+      bar.addColorStop(0, "#FF3B47");
+      bar.addColorStop(1, "#FF8A3D");
+      ctx.fillStyle = bar;
+      ctx.fillRect(0, 0, w, 5);
+      const glow = ctx.createRadialGradient(w * 0.08, 0, 20, w * 0.2, 40, Math.max(480, w * 0.55));
+      glow.addColorStop(0, hexRgba(accent, 0.2));
+      glow.addColorStop(1, "rgba(7,8,11,0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, Math.min(h, 560));
+    }
+    function drawPosterHeader(ctx, ev, logo, w, kind) {
+      const pad = 52;
+      const accent = posterAccent(ev);
+      let x = pad;
+      const y = 36;
+      if (logo) {
+        ctx.save();
+        traceRoundRect(ctx, x, y, 40, 40, 12);
+        ctx.clip();
+        ctx.drawImage(logo, x, y, 40, 40);
+        ctx.restore();
+        x += 52;
+      }
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      ctx.font = posterFont(700, 16);
+      ctx.fillStyle = "#F5F5F7";
+      ctx.fillText("HLOR", x, y + 14);
+      const markW = ctx.measureText("HLOR").width;
+      ctx.font = posterFont(600, 12);
+      ctx.fillStyle = "#6E6E73";
+      ctx.fillText("EVENTS", x + markW + 8, y + 15);
+      const game = publicGameTagLabel(ev.game) || "HLOR";
+      ctx.font = posterFont(600, 13);
+      const badgeW = ctx.measureText(game).width + 36;
+      const bx = w - pad - badgeW;
+      traceRoundRect(ctx, bx, y + 2, badgeW, 36, 18);
+      ctx.fillStyle = hexRgba(accent, 0.14);
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = hexRgba(accent, 0.4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.fillStyle = accent;
+      ctx.arc(bx + 16, y + 20, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = posterFont(600, 13);
+      ctx.textBaseline = "middle";
+      ctx.fillText(game, bx + 26, y + 20);
+
+      const title = stripEmoji(ev.title) || "Турнир";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = "#F5F5F7";
+      let size = 38;
+      ctx.font = posterFont(700, size);
+      const maxW = w - pad * 2;
+      while (size > 26 && ctx.measureText(title).width > maxW) {
+        size -= 2;
+        ctx.font = posterFont(700, size);
+      }
+      const lines = wrapLines(ctx, title, maxW, 2);
+      let ty = 96;
+      lines.forEach((line) => {
+        ctx.fillText(line, pad, ty);
+        ty += size + 6;
+      });
+      ctx.font = posterFont(500, 15);
+      ctx.fillStyle = "#A1A1A6";
+      ctx.fillText(fitText(ctx, posterSubtitle(ev, kind), maxW), pad, ty + 6);
+      return ty + 40;
+    }
+    function drawPosterFooter(ctx, w, h) {
+      const pad = 52;
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad, h - 52);
+      ctx.lineTo(w - pad, h - 52);
+      ctx.stroke();
+      ctx.font = posterFont(600, 13);
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#F5F5F7";
+      ctx.fillText("HLOR Events", pad, h - 28);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#6E6E73";
+      ctx.font = posterFont(500, 13);
+      ctx.fillText("Время — Киев / МСК", w - pad, h - 28);
+      ctx.textAlign = "left";
+    }
+    function drawTrophyMark(ctx, cx, cy, color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.7;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx - 11, cy - 14);
+      ctx.lineTo(cx + 11, cy - 14);
+      ctx.lineTo(cx + 8, cy + 2);
+      ctx.quadraticCurveTo(cx, cy + 10, cx - 8, cy + 2);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx - 14, cy - 6, 5, Math.PI * 0.15, Math.PI * 1.15);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx + 14, cy - 6, 5, -Math.PI * 0.15, -Math.PI * 1.15, true);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + 8);
+      ctx.lineTo(cx, cy + 14);
+      ctx.moveTo(cx - 8, cy + 16);
+      ctx.lineTo(cx + 8, cy + 16);
+      ctx.stroke();
+      ctx.restore();
+    }
+    function layoutBracketSection(t, section, ev, ctx) {
+      const matches = section.matches;
+      const rounds = [...new Set(matches.map((m) => m.round))].sort((a, b) => a - b);
+      const byRound = {};
+      rounds.forEach((r) => {
+        byRound[r] = matches.filter((m) => m.round === r).sort((a, b) => a.slot - b.slot);
+      });
+      ctx.font = posterFont(600, 13);
+      let timeW = 0;
+      matches.forEach((m) => {
+        const time = matchTimeLabel(m);
+        if (time) timeW = Math.max(timeW, ctx.measureText(time).width);
+      });
+      const CW = Math.max(292, Math.min(440, Math.ceil(Math.max(timeW, 180) + 52)));
+      const ROW = 36;
+      const timeHOf = (m) => {
+        const time = matchTimeLabel(m);
+        if (!time) return 0;
+        return ctx.measureText(time).width > CW - 52 ? 42 : 28;
+      };
+      const cardH = (m) => timeHOf(m) + ROW * 2;
+      const maxCard = Math.max(ROW * 2, ...matches.map(cardH));
+      const VGAP = 18;
+      const GAPX = 64;
+      const firstN = Math.max(1, (byRound[rounds[0]] || []).length);
+      const champName = getEventChampionTeamName(ev) || "";
+      const de = tournamentUsesDoubleElim(t);
+      const showChamp = !!(champName && (section.key === "grand_final" || (!de && section.key === "upper")));
+      let H = Math.max(maxCard, firstN * (maxCard + VGAP) - VGAP);
+      if (showChamp) H = Math.max(H, 168);
+      const pos = {};
+      rounds.forEach((r, ri) => {
+        const list = byRound[r];
+        list.forEach((m, i) => {
+          const h = cardH(m);
+          const cy = ((i + 0.5) / list.length) * H;
+          pos[m.id] = { x: ri * (CW + GAPX), y: cy - h / 2, h, w: CW };
+        });
+      });
+      const width = rounds.length * CW + Math.max(0, rounds.length - 1) * GAPX + (showChamp ? GAPX + 220 : 0);
+      const titleH = section.title ? 40 : 0;
+      const blockH = titleH + 30 + H + 36;
+      return { section, rounds, byRound, pos, H, width, CW, GAPX, ROW, timeHOf, showChamp, champName, titleH, blockH, firstN };
+    }
+    function drawPosterMatchCard(ctx, m, box, info) {
+      const r = 14;
+      const { findTeam, seed, round0, onPath, isFinal, rowH, timeH } = info;
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.45)";
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 8;
+      traceRoundRect(ctx, box.x, box.y, box.w, box.h, r);
+      ctx.fillStyle = "#12141A";
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      traceRoundRect(ctx, box.x, box.y, box.w, box.h, r);
+      ctx.clip();
+      ctx.fillStyle = "#15181E";
+      ctx.fillRect(box.x, box.y, box.w, box.h);
+      const time = matchTimeLabel(m);
+      let y = box.y;
+      if (time && timeH) {
+        ctx.fillStyle = "rgba(255,255,255,0.035)";
+        ctx.fillRect(box.x, y, box.w, timeH);
+        const dot = ctx.createLinearGradient(box.x + 14, y, box.x + 22, y);
+        dot.addColorStop(0, "#FF3B47");
+        dot.addColorStop(1, "#FF8A3D");
+        ctx.fillStyle = dot;
+        ctx.beginPath();
+        ctx.arc(box.x + 16, y + (timeH > 32 ? 14 : timeH / 2), 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = posterFont(600, 13);
+        ctx.fillStyle = "#F5F5F7";
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "left";
+        const lines = wrapLines(ctx, time, box.w - 44, 2);
+        if (lines.length < 2) {
+          ctx.fillText(lines[0] || "", box.x + 28, y + timeH / 2);
+        } else {
+          ctx.textBaseline = "top";
+          ctx.fillText(lines[0], box.x + 28, y + 6);
+          ctx.fillText(lines[1], box.x + 28, y + 22);
+        }
+        ctx.strokeStyle = "rgba(255,255,255,0.06)";
+        ctx.beginPath();
+        ctx.moveTo(box.x, y + timeH);
+        ctx.lineTo(box.x + box.w, y + timeH);
+        ctx.stroke();
+        y += timeH;
+      }
+      [1, 2].forEach((slot, idx) => {
+        const id = slot === 1 ? m.team1Id : m.team2Id;
+        const team = id ? findTeam(id) : null;
+        const win = !!(m.winnerId && id && m.winnerId === id);
+        const rowY = y + idx * rowH;
+        if (win) {
+          ctx.fillStyle = isFinal ? "rgba(232,195,122,0.1)" : "rgba(255,255,255,0.045)";
+          ctx.fillRect(box.x, rowY, box.w, rowH);
+          ctx.fillStyle = isFinal ? "#E8C37A" : "#F5F5F7";
+          ctx.fillRect(box.x, rowY + 8, 3, rowH - 16);
+        }
+        if (idx === 1) {
+          ctx.strokeStyle = "rgba(255,255,255,0.06)";
+          ctx.beginPath();
+          ctx.moveTo(box.x, rowY);
+          ctx.lineTo(box.x + box.w - 48, rowY);
+          ctx.stroke();
+        }
+        const sd = round0 && id && seed[id] ? String(seed[id]) : "";
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "left";
+        let nameX = box.x + 14;
+        if (sd) {
+          ctx.font = posterFont(600, 11);
+          ctx.fillStyle = "#5C5C62";
+          ctx.fillText(sd, nameX, rowY + rowH / 2);
+          nameX += 22;
+        }
+        ctx.font = posterFont(win ? 600 : 500, 15);
+        ctx.fillStyle = win ? "#F5F5F7" : (team ? "#C7C7CC" : "#5C5C62");
+        const name = team ? team.name : "TBD";
+        ctx.fillText(fitText(ctx, name, box.w - (nameX - box.x) - 58), nameX, rowY + rowH / 2);
+        ctx.fillStyle = win ? (isFinal ? "rgba(232,195,122,0.16)" : "rgba(255,255,255,0.06)") : "rgba(255,255,255,0.025)";
+        ctx.fillRect(box.x + box.w - 48, rowY, 48, rowH);
+        ctx.strokeStyle = "rgba(255,255,255,0.06)";
+        ctx.beginPath();
+        ctx.moveTo(box.x + box.w - 48, rowY);
+        ctx.lineTo(box.x + box.w - 48, rowY + rowH);
+        ctx.stroke();
+        const sc = scorePlain(m, slot);
+        ctx.font = posterFont(700, 15);
+        ctx.textAlign = "center";
+        ctx.fillStyle = win ? (isFinal ? "#E8C37A" : "#F5F5F7") : (sc ? "#8E8E93" : "#3A3A3E");
+        ctx.fillText(sc || "–", box.x + box.w - 24, rowY + rowH / 2);
+      });
+      ctx.restore();
+      traceRoundRect(ctx, box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1, r);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = isFinal ? "rgba(232,195,122,0.55)" : onPath ? "rgba(232,195,122,0.32)" : "rgba(255,255,255,0.1)";
+      ctx.stroke();
+    }
+    function drawBracketPoster(ev, logo) {
+      const t = ev.tournament;
+      const probe = document.createElement("canvas").getContext("2d");
+      const sections = posterSections(t).map((section) => layoutBracketSection(t, section, ev, probe));
+      const pad = 52;
+      let width = 980;
+      sections.forEach((lay) => { width = Math.max(width, lay.width + pad * 2); });
+      probe.font = posterFont(700, 36);
+      const titleLines = wrapLines(probe, stripEmoji(ev.title) || "Турнир", width - pad * 2, 2).length || 1;
+      const headerGuess = 150 + titleLines * 44;
+      let body = 12;
+      sections.forEach((lay) => { body += lay.blockH; });
+      const height = headerGuess + body + 120;
+      const { canvas, ctx, w, h } = createPosterCanvas(width, Math.max(height, 640));
+      paintPosterBackdrop(ctx, w, h, posterAccent(ev));
+      const contentY = drawPosterHeader(ctx, ev, logo, w, "bracket");
+      const findTeam = (id) => ((t && t.teams) || []).find((x) => x.id === id);
+      const path = championPathIds(t);
+      const finalBo = posterFinalBo(ev);
+      let y = contentY;
+      sections.forEach((lay) => {
+        const originX = pad;
+        if (lay.section.title) {
+          ctx.font = posterFont(600, 18);
+          ctx.fillStyle = "#F5F5F7";
+          ctx.textBaseline = "top";
+          ctx.textAlign = "left";
+          ctx.fillText(lay.section.title, originX, y);
+          y += lay.titleH;
+        }
+        lay.rounds.forEach((r, i) => {
+          const name = deBracketRoundTitle(lay.section.key, r, t.size || (lay.firstN * 2));
+          const bo = i === lay.rounds.length - 1 && (lay.section.key === "upper" || lay.section.key === "grand_final") ? finalBo : "Bo1";
+          ctx.font = posterFont(600, 12);
+          ctx.fillStyle = "#8E8E93";
+          ctx.textBaseline = "top";
+          ctx.fillText(name.toLocaleUpperCase("ru-RU"), originX + i * (lay.CW + lay.GAPX), y);
+          const nameW = ctx.measureText(name.toLocaleUpperCase("ru-RU")).width;
+          ctx.fillStyle = "#5C5C62";
+          ctx.font = posterFont(500, 12);
+          ctx.fillText(bo, originX + i * (lay.CW + lay.GAPX) + nameW + 8, y);
+        });
+        if (lay.showChamp) {
+          ctx.font = posterFont(600, 12);
+          ctx.fillStyle = "#E8C37A";
+          ctx.fillText("ЧЕМПИОН", originX + lay.rounds.length * (lay.CW + lay.GAPX), y);
+        }
+        y += 30;
+        const bracketTop = y;
+        ctx.save();
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        lay.section.matches.forEach((m) => {
+          const p = lay.pos[m.id];
+          if (!p || !m.nextMatchId || !lay.pos[m.nextMatchId]) return;
+          const n = lay.pos[m.nextMatchId];
+          const x1 = originX + p.x + p.w;
+          const y1 = bracketTop + p.y + p.h / 2;
+          const x2 = originX + n.x;
+          const y2 = bracketTop + n.y + n.h / 2;
+          const mx = x1 + lay.GAPX / 2;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(mx, y1);
+          ctx.lineTo(mx, y2);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = path.has(m.id) ? "rgba(232,195,122,0.7)" : "rgba(255,255,255,0.16)";
+          ctx.lineWidth = path.has(m.id) ? 2 : 1.5;
+          ctx.stroke();
+        });
+        ctx.restore();
+        const seed = {};
+        let seedN = 1;
+        (lay.byRound[lay.rounds[0]] || []).forEach((m) => {
+          if (m.team1Id) seed[m.team1Id] = seedN++;
+          if (m.team2Id) seed[m.team2Id] = seedN++;
+        });
+        lay.section.matches.forEach((m) => {
+          const p = lay.pos[m.id];
+          if (!p) return;
+          const isFinal = (lay.section.key === "upper" || lay.section.key === "grand_final") && p.x === (lay.rounds.length - 1) * (lay.CW + lay.GAPX);
+          drawPosterMatchCard(ctx, m, { x: originX + p.x, y: bracketTop + p.y, w: p.w, h: p.h }, {
+            findTeam,
+            seed,
+            round0: m.round === lay.rounds[0],
+            onPath: path.has(m.id),
+            isFinal,
+            rowH: lay.ROW,
+            timeH: lay.timeHOf(m)
+          });
+        });
+        if (lay.showChamp) {
+          const lastRound = lay.rounds[lay.rounds.length - 1];
+          const last = (lay.byRound[lastRound] || [])[0];
+          const lp = last && lay.pos[last.id];
+          const cx = originX + lay.rounds.length * (lay.CW + lay.GAPX);
+          const cy = lp ? bracketTop + lp.y + lp.h / 2 : bracketTop + lay.H / 2;
+          const bw = 210;
+          const bh = 156;
+          const by = Math.max(bracketTop, Math.min(cy - bh / 2, bracketTop + lay.H - bh));
+          if (lp) {
+            ctx.beginPath();
+            ctx.moveTo(originX + lp.x + lp.w, bracketTop + lp.y + lp.h / 2);
+            ctx.lineTo(cx, bracketTop + lp.y + lp.h / 2);
+            ctx.strokeStyle = "rgba(232,195,122,0.7)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+          traceRoundRect(ctx, cx, by, bw, bh, 18);
+          const g = ctx.createLinearGradient(cx, by, cx, by + bh);
+          g.addColorStop(0, "rgba(232,195,122,0.18)");
+          g.addColorStop(1, "rgba(232,195,122,0.04)");
+          ctx.fillStyle = g;
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = "rgba(232,195,122,0.4)";
+          ctx.stroke();
+          drawTrophyMark(ctx, cx + bw / 2, by + 36, "#E8C37A");
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.font = posterFont(600, 11);
+          ctx.fillStyle = "#E8C37A";
+          ctx.fillText("ЧЕМПИОН", cx + bw / 2, by + 62);
+          ctx.font = posterFont(700, 18);
+          ctx.fillStyle = "#F5F5F7";
+          ctx.fillText(fitText(ctx, lay.champName, bw - 28), cx + bw / 2, by + 84);
+          if (t.mvp) {
+            ctx.font = posterFont(500, 13);
+            ctx.fillStyle = "#A1A1A6";
+            ctx.fillText(fitText(ctx, "MVP  " + t.mvp, bw - 28), cx + bw / 2, by + 114);
+          }
+          ctx.textAlign = "left";
+        }
+        y = bracketTop + lay.H + 36;
+      });
+      drawPosterFooter(ctx, w, h);
+      return canvas;
+    }
+    function drawSchedulePoster(ev, logo) {
+      const t = ev.tournament;
+      const pad = 52;
+      const width = 1120;
+      const inner = width - pad * 2;
+      const probe = document.createElement("canvas").getContext("2d");
+      probe.font = posterFont(600, 15);
+      const groups = posterSections(t);
+      const rows = [];
+      groups.forEach((g) => {
+        if (groups.length > 1 && g.title) rows.push({ kind: "section", title: g.title, h: 42 });
+        const rounds = [...new Set(g.matches.map((m) => m.round))].sort((a, b) => a - b);
+        rounds.forEach((r, i) => {
+          const bo = i === rounds.length - 1 && (g.key === "upper" || g.key === "grand_final") ? posterFinalBo(ev) : "Bo1";
+          rows.push({ kind: "round", title: deBracketRoundTitle(g.key, r, t.size || 8), bo, h: 34 });
+          g.matches.filter((m) => m.round === r).sort((a, b) => a.slot - b.slot).forEach((m) => {
+            const time = matchTimeLabel(m);
+            let h = time ? 98 : 78;
+            if (time && probe.measureText(time).width > inner - 48) h = 118;
+            rows.push({ kind: "match", m, h, gap: 10 });
+          });
+          rows.push({ kind: "spacer", h: 12 });
+        });
+      });
+      if (!rows.length) rows.push({ kind: "empty", h: 80 });
+      probe.font = posterFont(700, 36);
+      const titleLines = wrapLines(probe, stripEmoji(ev.title) || "Турнир", inner, 2).length || 1;
+      const headerH = 168 + titleLines * 8;
+      let body = 8;
+      rows.forEach((row) => { body += row.h + (row.gap || 0); });
+      const height = headerH + body + 130;
+      const { canvas, ctx, w, h } = createPosterCanvas(width, height);
+      paintPosterBackdrop(ctx, w, h, posterAccent(ev));
+      let y = drawPosterHeader(ctx, ev, logo, w, "list");
+      const findTeam = (id) => ((t && t.teams) || []).find((x) => x.id === id);
+      rows.forEach((row) => {
+        if (row.kind === "section") {
+          ctx.font = posterFont(600, 18);
+          ctx.fillStyle = "#F5F5F7";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(row.title, pad, y + row.h / 2);
+        } else if (row.kind === "round") {
+          ctx.font = posterFont(600, 12);
+          ctx.fillStyle = "#8E8E93";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          const label = row.title.toLocaleUpperCase("ru-RU");
+          ctx.fillText(label, pad, y + row.h / 2);
+          const lw = ctx.measureText(label).width;
+          ctx.fillStyle = "#5C5C62";
+          ctx.font = posterFont(500, 12);
+          ctx.fillText(row.bo, pad + lw + 10, y + row.h / 2);
+        } else if (row.kind === "empty") {
+          ctx.font = posterFont(500, 16);
+          ctx.fillStyle = "#6E6E73";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText("Матчей пока нет", pad, y + 30);
+        } else if (row.kind === "match") {
+          const m = row.m;
+          const x = pad;
+          const bh = row.h;
+          traceRoundRect(ctx, x, y, inner, bh, 16);
+          ctx.fillStyle = "#15181E";
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = "rgba(255,255,255,0.09)";
+          ctx.stroke();
+          const time = matchTimeLabel(m);
+          let rowTop = y + 8;
+          if (time) {
+            ctx.font = posterFont(600, 15);
+            ctx.fillStyle = "#FFD7CC";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "top";
+            const lines = wrapLines(ctx, time, inner - 40, 2);
+            lines.forEach((line, i) => ctx.fillText(line, x + 20, y + 14 + i * 20));
+            rowTop = y + (lines.length > 1 ? 58 : 42);
+          }
+          const rowH = 30;
+          [1, 2].forEach((slot, idx) => {
+            const id = slot === 1 ? m.team1Id : m.team2Id;
+            const team = id ? findTeam(id) : null;
+            const win = !!(m.winnerId && id && m.winnerId === id);
+            const ry = rowTop + idx * rowH;
+            if (win) {
+              ctx.fillStyle = "rgba(255,255,255,0.04)";
+              ctx.fillRect(x + 8, ry, inner - 16, rowH - 2);
+            }
+            ctx.textBaseline = "middle";
+            ctx.textAlign = "left";
+            ctx.font = posterFont(win ? 600 : 500, 16);
+            ctx.fillStyle = win ? "#F5F5F7" : (team ? "#C7C7CC" : "#5C5C62");
+            ctx.fillText(fitText(ctx, team ? team.name : "TBD", inner - 110), x + 20, ry + 14);
+            const sc = scorePlain(m, slot);
+            ctx.textAlign = "right";
+            ctx.font = posterFont(700, 18);
+            ctx.fillStyle = win ? "#F5F5F7" : (sc ? "#8E8E93" : "#3A3A3E");
+            ctx.fillText(sc || "–", x + inner - 22, ry + 14);
+          });
+          y += row.gap || 0;
+        }
+        y += row.h;
+      });
+      drawPosterFooter(ctx, w, h);
+      return canvas;
+    }
+    async function renderTournamentPoster(ev, kind, withImages) {
+      const logo = withImages === false ? null : await loadPosterImage("icons/logo.png");
+      const canvas = kind === "list" ? drawSchedulePoster(ev, logo) : drawBracketPoster(ev, logo);
+      if (logo && canvasTainted(canvas)) return renderTournamentPoster(ev, kind, false);
+      return canvas;
+    }
+    function posterFilename(ev, kind) {
+      const base = (stripEmoji(ev.title) || "турнир").replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
+      return "HLOR — " + base + " — " + (kind === "list" ? "расписание" : "сетка") + ".png";
+    }
+    function downloadCanvasPng(canvas, filename) {
+      return new Promise((resolve, reject) => {
+        try {
+          canvas.toBlob((blob) => {
+            if (!blob) { reject(new Error("empty png")); return; }
+            const a = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2500);
+            resolve(blob);
+          }, "image/png");
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+    async function exportTournamentPng(ev, kind, btn) {
+      if (!ev || !ev.tournament || !btn || btn.dataset.busy === "1") return;
+      const label = btn.querySelector(".export-label");
+      const prev = label ? label.textContent : btn.textContent;
+      btn.dataset.busy = "1";
+      btn.disabled = true;
+      if (label) label.textContent = "Готовим…";
+      else btn.textContent = "Готовим…";
+      try {
+        if (document.fonts && document.fonts.ready) {
+          try {
+            await document.fonts.load("600 16px Inter");
+            await document.fonts.load("700 36px Inter");
+          } catch (e) { /* системный шрифт с кириллицей тоже подойдёт */ }
+          await document.fonts.ready;
+        }
+        const canvas = await renderTournamentPoster(ev, kind === "list" ? "list" : "bracket");
+        await downloadCanvasPng(canvas, posterFilename(ev, kind));
+      } catch (err) {
+        console.error(err);
+        if (label) label.textContent = "Не удалось";
+        else btn.textContent = "Не удалось";
+        await new Promise((r) => setTimeout(r, 1400));
+      } finally {
+        if (label) label.textContent = prev;
+        else btn.textContent = prev;
+        btn.disabled = false;
+        btn.dataset.busy = "0";
+      }
     }
 
     function teamCardHtml(team, opts) {
@@ -12438,8 +13232,10 @@
         finalist = (findTeam(oppId) || {}).name || "";
       }
       const played = hasTournament ? (t.matches || []).filter((m) => m.team1Id || m.team2Id || m.winnerId).length : 0;
-      const pillCls = st.key === "active" ? "st-active" : st.key === "completed" ? "st-completed" : "st-closed";
-      const regOpen = effectiveStatus(ev) === "open";
+      const pillCls = statusPillClass(st);
+      const eff = effectiveStatus(ev);
+      const regOpen = eff === "open";
+      const isLive = eff === "live";
       const finalBo = /bo\s*3/i.test((ev.info || "") + " " + (ev.description || "") + " " + (ev.title || "")) ? "Bo3" : "Bo1";
       const desc = scrubPublicText(ev.description || "").replace(/\s+/g, " ");
 
@@ -12498,10 +13294,14 @@
         const allMatches = t.matches || [];
         bracketSec = `<section class="esec" id="sec-bracket">
           <div class="head"><div><div class="h3">Сетка турнира</div><p>${escapeHtml(formatFact(ev))} · ${usesDe ? "Double Elimination" : "Single Elimination"}</p></div>
-            <div class="seg"><button type="button" class="on" data-bracket-view="grid">Сетка</button><button type="button" data-bracket-view="list">Список матчей</button></div>
+            <div class="bracket-actions">
+              <div class="seg"><button type="button" class="on" data-bracket-view="grid">Сетка</button><button type="button" data-bracket-view="list">Список матчей</button></div>
+              <button type="button" class="btn btn-g btn-sm" data-export-png="bracket"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M8 10l4 4 4-4"/><path d="M5 19h14"/></svg><span class="export-label">Скачать сетку</span></button>
+              <button type="button" class="btn btn-g btn-sm" data-export-png="list"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M8 10l4 4 4-4"/><path d="M5 19h14"/></svg><span class="export-label">Скачать расписание</span></button>
+            </div>
           </div>
           <div class="bwrap" data-bracket-grid>${canvas}<div class="legend"><span><i style="background:rgba(232,195,122,.5)"></i>Путь чемпиона</span><span><i style="background:rgba(255,255,255,.25)"></i>Победитель матча</span><span>Время — Киев / МСК</span></div></div>
-          <div data-bracket-list hidden>${renderMatchList(t, allMatches)}</div>
+          <div data-bracket-list hidden>${renderMatchList(t, allMatches, { finalBo })}</div>
         </section>`;
       }
 
@@ -12597,11 +13397,11 @@
         <div class="reg2">
           <div class="rinfo">
             <div class="st"><span class="pill ${pillCls}"><i></i>${escapeHtml(st.label)}</span></div>
-            <h4>${regOpen ? "Регистрация открыта" : "Регистрация закрыта"}</h4>
-            <p>${regOpen ? "Заявка отправляется через форму. Капитан заполняет её за команду — правила и нужные поля указаны в форме." : "Набор на это событие закрыт. Следующие активности появляются в календаре и в списке событий."}</p>
+            <h4>${regOpen ? "Регистрация открыта" : isLive ? "Событие идёт" : "Регистрация закрыта"}</h4>
+            <p>${regOpen ? "Заявка отправляется через форму. Капитан заполняет её за команду — правила и нужные поля указаны в форме." : isLive ? "Турнир уже идёт. Новые заявки не принимаются — смотри сетку и расписание матчей." : "Набор на это событие закрыт. Следующие активности появляются в календаре и в списке событий."}</p>
             <div class="need"><div><span>1</span>Открой форму регистрации</div><div><span>2</span>Заполни данные состава</div><div><span>3</span>Дождись подтверждения от организаторов</div></div>
             <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap">
-              <button type="button" class="btn ${regOpen ? "btn-w" : "btn-g"}" data-open-reg ${regOpen ? "" : "disabled"}>${regOpen ? "Открыть форму" : "Регистрация закрыта"}</button>
+              <button type="button" class="btn ${regOpen ? "btn-w" : "btn-g"}" data-open-reg ${regOpen ? "" : "disabled"}>${regOpen ? "Открыть форму" : isLive ? "Идёт сейчас" : "Регистрация закрыта"}</button>
               <button type="button" class="btn btn-g btn-sm" data-open-page="calendar">Календарь активностей</button>
             </div>
           </div>
@@ -12640,10 +13440,10 @@
             <div><span class="caps">Время</span><b>${escapeHtml(when.time)}</b></div>
             <div><span class="caps">Формат</span><b>${escapeHtml(formatFact(ev))}</b></div>
             <div><span class="caps">Матчи</span><b>${finalBo === "Bo3" ? "Bo1 · финал Bo3" : "Bo1"}</b></div>
-            <div><span class="caps">Статус</span><b style="display:flex;align-items:center;gap:8px"><span class="gdot" style="background:${regOpen ? "var(--red)" : "#8e8e93"}"></span>${escapeHtml(st.label)}</b></div>
+            <div><span class="caps">Статус</span><b style="display:flex;align-items:center;gap:8px"><span class="gdot" style="background:${isLive ? "#3ee07a" : regOpen ? "var(--red)" : "#8e8e93"}"></span>${escapeHtml(st.label)}</b></div>
           </div>
         </div>
-        <nav class="tabs" data-ev-page-tabs><div class="tabs-in">${tabsHtml}<button type="button" class="btn btn-g btn-sm reg" data-open-reg ${regOpen ? "" : "disabled"}>${regOpen ? "Регистрация" : "Регистрация закрыта"}</button></div></nav>
+        <nav class="tabs" data-ev-page-tabs><div class="tabs-in">${tabsHtml}<button type="button" class="btn btn-g btn-sm reg" data-open-reg ${regOpen ? "" : "disabled"}>${regOpen ? "Регистрация" : isLive ? "Идёт сейчас" : "Регистрация закрыта"}</button></div></nav>
         <div class="wrap">${overview}${bracketSec}${teamsSec}${peopleSec}${tableSec}${winnersSec}${rulesSec}${regSec}</div>
       </div>`;
     }
@@ -12678,6 +13478,7 @@
       const name2 = team2 ? escapeHtml(team2.name) : "ожидание";
       const finalCls = opts.final ? " is-final" : "";
       return `<div class="ev-round-pair"><div class="ev-match${finalCls}">
+        ${renderMatchTimePublic(m)}
         <div class="ev-match-row ${row1Class}">
           <span class="ev-match-team ${team1 ? "" : "empty-slot"}">${name1}</span>
           <span class="ev-match-score">${scoreText(m.score1)}</span>
@@ -13096,6 +13897,11 @@
             const list = content.querySelector("[data-bracket-list]");
             if (grid) grid.hidden = view !== "grid";
             if (list) list.hidden = view !== "list";
+          });
+        });
+        content.querySelectorAll("[data-export-png]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            exportTournamentPng(ev, btn.getAttribute("data-export-png"), btn);
           });
         });
         const teamSearch = content.querySelector("[data-team-search]");
@@ -14103,6 +14909,7 @@
     /* ===== Events table ===== */
     function statusChip(status) {
       if (status === "open") return "<span class='chip chip-open'>Открыто</span>";
+      if (status === "live") return "<span class='chip chip-live'>Активно</span>";
       if (status === "closed") return "<span class='chip chip-closed'>Закрыто</span>";
       if (status === "secret") return "<span class='chip chip-secret'>Скрыто</span>";
       if (status === "completed") return "<span class='chip chip-closed'>Завершено</span>";
